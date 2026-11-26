@@ -1,46 +1,48 @@
-# Procesador de previsiones de clientes
+# Customer Forecast Processor
 
-Aplicación Python para normalizar previsiones semanales y mensuales, cruzarlas con un maestro de artículos y exportarlas a Excel. La versión de demostración usa tres clientes ficticios: **Norevia**, **Veltrixa** y **Zenturix**. Los datos de ejemplo se generan desde cero.
+A Python application that standardizes weekly and monthly forecasts, matches them against an item master, and exports the results to Excel. The demo uses three fictional customers (**Norevia**, **Veltrixa**, and **Zenturix**) and generates all sample data from scratch.
 
-## Ejecutar la demostración
+## Run the demo
 
-Desde la raíz del proyecto, con Python 3.10 o posterior:
+From the project root, using Python 3.10 or later:
 
 ```sh
 python -m pip install -r requirements.txt
 python demo.py mi_demo
 ```
 
-Usa un nombre de carpeta nuevo. El comando genera entradas con fechas relativas al día de ejecución, incorpora capturas históricas ficticias y ejecuta el flujo completo sin configurar correo. Las muestras de una ejecución ya están en `examples/inputs/` y `examples/outputs/`.
+Choose a folder name that does not already exist. The demo generates input files with dates relative to the day it runs, adds fictional historical snapshots, and runs the full processing workflow without requiring email configuration. Sample files from a previous run are available in `examples/inputs/` and `examples/outputs/`.
 
-| Entrada | Contenido |
+| Input | Contents |
 | --- | --- |
-| `downloads/norevia_orders.csv` | Pedidos semanales con dos fechas de recogida, una calculada desde la entrega |
-| `downloads/veltrixa_forecast.xlsx` | Demanda mensual distribuida en columnas |
-| `downloads/zenturix_forecast.xlsx` | Previsión semanal de Brumalta y una línea de pedido sin marca de previsión |
-| `Maestro_Previsiones.xlsx` | Maestro local con equivalencias, previsiones vigentes y albaranes |
-| `Transportes y notificaciones.csv` | Una expedición ficticia de Norevia |
-| `previsiones/forecast_history.csv` | Capturas ficticias de partida para comparar T‑0, T‑4 y T‑8 |
+| `downloads/norevia_orders.csv` | Weekly orders with two pickup dates, one calculated from the delivery date |
+| `downloads/veltrixa_forecast.xlsx` | Monthly demand arranged in columns |
+| `downloads/zenturix_forecast.xlsx` | Weekly forecast for Brumalta and one order line without a forecast marker |
+| `Maestro_Previsiones.xlsx` | Local master workbook with item mappings, current forecasts, and delivery notes |
+| `Transportes y notificaciones.csv` | A fictional Norevia shipment |
+| `previsiones/forecast_history.csv` | Fictional historical snapshots for T‑0, T‑4, and T‑8 comparisons |
 
-| Salida | Contenido |
+| Output | Contents |
 | --- | --- |
-| `importar_erp_previsiones.xlsx` | Cabeceras y líneas con la estructura técnica de importación |
-| `report_forecast_changes.xlsx` | Cambios frente a la previsión vigente |
-| `forecast_accuracy.xlsx` | Precisión acumulada frente a T‑0 y a albaranes de periodos cerrados |
-| `upcoming_sales.xlsx` | Próximas entregas, últimos albaranes y expediciones de Norevia |
+| `importar_erp_previsiones.xlsx` | Forecast headers and lines formatted for import into the ERP |
+| `report_forecast_changes.xlsx` | Changes compared with the current forecast |
+| `forecast_accuracy.xlsx` | Cumulative accuracy against T‑0 and against delivery notes for closed periods |
+| `upcoming_sales.xlsx` | Upcoming deliveries, recent delivery notes, and Norevia shipments |
 
-## Interfaz gráfica
+## Graphical interface
 
-Copia el contenido de `mi_demo/inputs/` a la carpeta local `data/` de una copia limpia del proyecto y ejecuta `python main_gui.py`. Procesa los archivos de `data/downloads/` y selecciona **Brumalta** si se solicita la planta de Zenturix. Los informes se escriben en `data/processed/`. El maestro de demostración es un Excel estático.
+Copy the contents of `mi_demo/inputs/` into the local `data/` folder of a clean copy of the project and run `python main_gui.py`. Process the files in `data/downloads/` and select **Brumalta** if prompted for the Zenturix plant. The application writes the reports to `data/processed/`. The demo master workbook is a static Excel file.
 
-Para habilitar el correo se necesita configurar `FORECAST_EMAIL_SENDER`, `FORECAST_GMAIL_PASSWORD` y seleccionar destinatarios en la aplicación. La demostración por consola no habilita el envío.
+To enable email, set `FORECAST_EMAIL_SENDER` and `FORECAST_GMAIL_PASSWORD`, then select recipients in the application. The command-line demo runs with email disabled.
+
+To run the forecast rule checks, use:
 
 ```sh
 python test_forecast_rules.py
 ```
 
-## Archivos locales y publicación
+## Local files and publishing
 
-- `data/`, cachés de Python, archivos temporales de Excel y configuraciones locales se excluyen con `.gitignore`. Si alguno ya está registrado en un repositorio, `.gitignore` no lo retira de los commits.
-- Las copias antiguas del informe y los ZIP de importaciones previas son archivos de trabajo. Guarda los que necesitas para auditoría o reconstrucción fuera del repositorio.
-- `backfill_history.py` es una utilidad opcional para reconstruir instantáneas desde exportaciones anteriores. La ejecución normal y la demo funcionan sin ella. Si la utilizas, apunta `--output-dir` a una carpeta separada para evitar sobrescribir tu histórico.
+- The `data/` folder, Python caches, temporary Excel files, and local configuration are excluded by `.gitignore`. Files already committed remain in Git history.
+- Keep any older report copies or archives of previous imports that you need for audits or historical reconstruction outside the repository.
+- `backfill_history.py` is an optional utility for rebuilding snapshots from previous exports. The application and demo run independently of it. If you use it, set `--output-dir` to a separate folder to avoid overwriting your existing history.
